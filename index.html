@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kadeřnictví Esence | Praha 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5efe6;
+  --dark: #1a1410;
+  --gold: #c9a96e;
+  --gold-light: #e8d5b0;
+  --rose: #d4a5a5;
+  --text: #2d2520;
+  --muted: #8a7a6e;
+  --bg: #faf7f3;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ─── LOADER ─── */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--dark);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 24px;
+  transition: opacity 0.8s ease, visibility 0.8s;
+}
+#loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.loader-scissors {
+  position: relative; width: 80px; height: 80px;
+  animation: spin 2s linear infinite;
+}
+.loader-scissors svg { width: 80px; height: 80px; fill: var(--gold); }
+
+.loader-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  letter-spacing: 0.35em;
+  color: var(--gold);
+  text-transform: uppercase;
+  animation: pulse-text 1.8s ease-in-out infinite;
+}
+
+.loader-bar {
+  width: 200px; height: 1px; background: rgba(201,169,110,.2);
+  position: relative; overflow: hidden;
+}
+.loader-bar::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--gold);
+  transform: translateX(-100%);
+  animation: bar-slide 1.8s ease-in-out infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse-text { 0%,100%{opacity:.5} 50%{opacity:1} }
+@keyframes bar-slide { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 20px 5%;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background .4s, backdrop-filter .4s, padding .3s;
+}
+nav.scrolled {
+  background: rgba(250,247,243,.92);
+  backdrop-filter: blur(12px);
+  padding: 14px 5%;
+  box-shadow: 0 1px 30px rgba(0,0,0,.06);
+}
+
+.nav-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem; letter-spacing: .12em;
+  color: var(--cream); font-weight: 300; text-decoration: none;
+  transition: color .3s;
+}
+nav.scrolled .nav-logo { color: var(--dark); }
+
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a {
+  font-size: .8rem; letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(245,239,230,.7); text-decoration: none;
+  transition: color .3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -3px; left: 0;
+  width: 0; height: 1px; background: var(--gold);
+  transition: width .3s;
+}
+.nav-links a:hover::after { width: 100%; }
+.nav-links a:hover { color: var(--gold); }
+nav.scrolled .nav-links a { color: var(--muted); }
+nav.scrolled .nav-links a:hover { color: var(--gold); }
+
+/* Language Switcher */
+.lang-switcher {
+  display: flex; gap: 6px; align-items: center;
+}
+.lang-btn {
+  background: none; border: 1px solid rgba(201,169,110,.4);
+  color: rgba(245,239,230,.7); font-size: .7rem;
+  letter-spacing: .1em; padding: 4px 9px; border-radius: 20px;
+  cursor: pointer; transition: all .3s; text-transform: uppercase;
+  font-family: 'DM Sans', sans-serif;
+}
+.lang-btn.active { background: var(--gold); border-color: var(--gold); color: var(--dark); }
+.lang-btn:hover:not(.active) { border-color: var(--gold); color: var(--gold); }
+nav.scrolled .lang-btn { color: var(--muted); border-color: rgba(201,169,110,.4); }
+nav.scrolled .lang-btn.active { color: var(--dark); }
+
+/* Hamburger */
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; background: none; border: none; padding: 4px;
+}
+.hamburger span {
+  display: block; width: 24px; height: 1.5px;
+  background: var(--cream); transition: all .3s;
+}
+nav.scrolled .hamburger span { background: var(--dark); }
+.hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+.mobile-menu {
+  position: fixed; inset: 0; z-index: 99;
+  background: var(--dark); 
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 36px; transform: translateX(100%); transition: transform .5s cubic-bezier(.77,0,.175,1);
+}
+.mobile-menu.open { transform: translateX(0); }
+.mobile-menu a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.2rem; color: var(--cream); text-decoration: none;
+  letter-spacing: .1em; transition: color .3s;
+}
+.mobile-menu a:hover { color: var(--gold); }
+
+/* ─── HERO ─── */
+#hero {
+  height: 100svh; min-height: 600px;
+  position: relative; display: flex; align-items: center;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background: 
+    radial-gradient(ellipse at 70% 30%, rgba(201,169,110,.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 80%, rgba(212,165,165,.12) 0%, transparent 50%),
+    linear-gradient(135deg, #1a1410 0%, #2d1f17 40%, #1e1510 100%);
+}
+
+/* Animated particles */
+.particles {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.particle {
+  position: absolute; border-radius: 50%;
+  background: var(--gold); opacity: 0;
+  animation: float-particle linear infinite;
+}
+
+@keyframes float-particle {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: .6; }
+  90% { opacity: .2; }
+  100% { transform: translateY(-20px) scale(1); opacity: 0; }
+}
+
+.hero-lines {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.hero-lines::before, .hero-lines::after {
+  content: ''; position: absolute;
+  width: 1px; background: linear-gradient(to bottom, transparent, rgba(201,169,110,.3), transparent);
+  top: 0; bottom: 0;
+  animation: line-pulse 4s ease-in-out infinite;
+}
+.hero-lines::before { left: 20%; animation-delay: 0s; }
+.hero-lines::after { right: 25%; animation-delay: 2s; }
+@keyframes line-pulse { 0%,100%{opacity:.3} 50%{opacity:.8} }
+
+/* Orbiting circle */
+.orbit-ring {
+  position: absolute; right: 8%; top: 50%;
+  transform: translateY(-50%);
+  width: min(380px, 45vw); aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(201,169,110,.2);
+  animation: orbit-spin 20s linear infinite;
+}
+.orbit-ring::before {
+  content: ''; position: absolute;
+  width: 10px; height: 10px; background: var(--gold);
+  border-radius: 50%; top: -5px; left: 50%;
+  box-shadow: 0 0 20px var(--gold), 0 0 40px rgba(201,169,110,.5);
+}
+.orbit-ring-inner {
+  position: absolute; inset: 40px; border-radius: 50%;
+  border: 1px solid rgba(201,169,110,.15);
+  animation: orbit-spin 12s linear infinite reverse;
+}
+.orbit-ring-inner::before {
+  content: ''; position: absolute;
+  width: 6px; height: 6px; background: var(--rose);
+  border-radius: 50%; bottom: -3px; right: 30%;
+  box-shadow: 0 0 15px var(--rose);
+}
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+
+.hero-content {
+  position: relative; z-index: 2;
+  padding: 0 5%; max-width: 700px;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: rgba(201,169,110,.1); border: 1px solid rgba(201,169,110,.3);
+  border-radius: 30px; padding: 7px 18px;
+  margin-bottom: 28px;
+  animation: fade-up .8s .5s both;
+}
+.hero-badge span {
+  font-size: .72rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--gold-light);
+}
+.hero-badge::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--gold); animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3.5rem, 9vw, 7.5rem);
+  font-weight: 300; line-height: .95;
+  color: var(--cream);
+  animation: fade-up .9s .7s both;
+}
+.hero-title em {
+  font-style: italic; color: var(--gold);
+  display: block; line-height: 1.1;
+}
+
+.hero-subtitle {
+  font-size: clamp(.9rem, 2vw, 1.05rem);
+  color: rgba(245,239,230,.55); line-height: 1.7;
+  margin: 24px 0 40px;
+  max-width: 480px;
+  animation: fade-up 1s .9s both;
+}
+
+.hero-cta {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  animation: fade-up 1s 1.1s both;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold), #b8935a);
+  color: var(--dark); padding: 15px 36px;
+  border: none; border-radius: 50px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .85rem; letter-spacing: .12em; text-transform: uppercase;
+  text-decoration: none; font-weight: 500;
+  transition: transform .3s, box-shadow .3s;
+  box-shadow: 0 4px 30px rgba(201,169,110,.35);
+  display: inline-block;
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 40px rgba(201,169,110,.5);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--gold-light);
+  border: 1px solid rgba(201,169,110,.4);
+  padding: 15px 36px; border-radius: 50px;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-size: .85rem; letter-spacing: .12em; text-transform: uppercase;
+  text-decoration: none; transition: all .3s;
+  display: inline-block;
+}
+.btn-outline:hover {
+  background: rgba(201,169,110,.1);
+  border-color: var(--gold);
+}
+
+.hero-scroll {
+  position: absolute; bottom: 36px; left: 5%;
+  display: flex; align-items: center; gap: 12px;
+  animation: fade-up 1s 1.5s both;
+}
+.hero-scroll span {
+  font-size: .72rem; letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(245,239,230,.4);
+}
+.scroll-line {
+  width: 40px; height: 1px; background: rgba(201,169,110,.4);
+  position: relative; overflow: hidden;
+}
+.scroll-line::after {
+  content: ''; position: absolute; inset: 0;
+  background: var(--gold);
+  animation: scroll-anim 2s ease-in-out infinite;
+}
+@keyframes scroll-anim { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+@keyframes fade-up {
+  from { opacity:0; transform:translateY(30px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ─── SECTION BASE ─── */
+section { padding: clamp(70px, 10vw, 120px) 5%; }
+
+.section-label {
+  font-size: .72rem; letter-spacing: .3em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 14px;
+}
+.section-label::before {
+  content: ''; display: block; width: 36px; height: 1px; background: var(--gold);
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 300; line-height: 1.1; color: var(--dark);
+  margin-bottom: 20px;
+}
+.section-title em { font-style: italic; color: var(--gold); }
+
+.section-desc {
+  max-width: 560px; color: var(--muted);
+  font-size: clamp(.9rem, 1.5vw, 1rem); line-height: 1.8;
+  margin-bottom: 60px;
+}
+
+/* ─── ADVANTAGES ─── */
+#advantages { background: var(--dark); position: relative; overflow: hidden; }
+
+#advantages::before {
+  content: 'ESENCE';
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(6rem, 18vw, 18rem);
+  color: rgba(201,169,110,.04);
+  font-weight: 600; letter-spacing: .1em;
+  pointer-events: none; white-space: nowrap;
+}
+
+#advantages .section-label { color: var(--gold-light); }
+#advantages .section-title { color: var(--cream); }
+#advantages .section-desc { color: rgba(245,239,230,.5); }
+
+.adv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2px;
+}
+
+.adv-card {
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(201,169,110,.08);
+  padding: 44px 36px;
+  position: relative; overflow: hidden;
+  transition: background .4s, transform .4s;
+  cursor: default;
+}
+.adv-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(201,169,110,.08), transparent);
+  opacity: 0; transition: opacity .4s;
+}
+.adv-card:hover { background: rgba(201,169,110,.05); transform: translateY(-4px); }
+.adv-card:hover::before { opacity: 1; }
+
+.adv-number {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.5rem; color: rgba(201,169,110,.2);
+  line-height: 1; margin-bottom: 20px; font-weight: 300;
+  transition: color .4s;
+}
+.adv-card:hover .adv-number { color: rgba(201,169,110,.5); }
+
+.adv-icon {
+  font-size: 1.8rem; margin-bottom: 16px;
+  display: block;
+}
+
+.adv-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem; color: var(--cream);
+  margin-bottom: 12px; font-weight: 400;
+}
+
+.adv-text { color: rgba(245,239,230,.45); font-size: .9rem; line-height: 1.7; }
+
+.adv-line {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(to right, var(--gold), transparent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .4s;
+}
+.adv-card:hover .adv-line { transform: scaleX(1); }
+
+/* ─── SERVICES ─── */
+#services { background: var(--bg); }
+
+.services-layout {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 60px; align-items: start;
+}
+
+.services-intro { position: sticky; top: 100px; }
+
+.service-list { display: flex; flex-direction: column; gap: 3px; }
+
+.service-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 28px;
+  border: 1px solid rgba(201,169,110,.12);
+  background: white;
+  transition: all .35s;
+  cursor: default; position: relative; overflow: hidden;
+}
+.service-item::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; background: var(--gold);
+  transform: scaleY(0); transition: transform .35s;
+}
+.service-item:hover { background: #fdf9f4; transform: translateX(4px); }
+.service-item:hover::before { transform: scaleY(1); }
+
+.service-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem; color: var(--dark); font-weight: 400;
+}
+.service-price {
+  font-size: .85rem; color: var(--gold);
+  letter-spacing: .05em; font-weight: 500;
+}
+.service-tag {
+  font-size: .7rem; color: var(--muted);
+  letter-spacing: .1em; text-transform: uppercase;
+  margin-top: 3px;
+}
+
+/* ─── GALLERY GRID (Mood) ─── */
+#gallery { background: var(--dark); padding-bottom: 80px; }
+#gallery .section-title { color: var(--cream); }
+#gallery .section-label { color: var(--gold-light); }
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: auto;
+  gap: 3px;
+  margin-top: 40px;
+}
+
+.gallery-cell {
+  aspect-ratio: 1;
+  position: relative; overflow: hidden;
+  background: rgba(201,169,110,.08);
+  cursor: pointer;
+}
+.gallery-cell:nth-child(1) { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.gallery-cell:nth-child(4) { grid-column: span 2; }
+
+.gallery-inner {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 8px;
+}
+
+.gallery-icon {
+  font-size: 2.5rem;
+  transition: transform .5s cubic-bezier(.34,1.56,.64,1);
+}
+.gallery-cell:hover .gallery-icon { transform: scale(1.3) rotate(15deg); }
+
+.gallery-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem; color: var(--cream);
+  letter-spacing: .1em;
+  opacity: 0; transform: translateY(10px);
+  transition: all .4s;
+}
+.gallery-cell:hover .gallery-label { opacity: 1; transform: translateY(0); }
+
+.gallery-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(201,169,110,.25), rgba(0,0,0,.5));
+  opacity: 0; transition: opacity .4s;
+}
+.gallery-cell:hover .gallery-overlay { opacity: 1; }
+
+/* Colored cells */
+.gallery-cell:nth-child(1) { background: linear-gradient(135deg, #2d1f17, #1a1410); }
+.gallery-cell:nth-child(2) { background: linear-gradient(135deg, #1e1815, #2a1f1a); }
+.gallery-cell:nth-child(3) { background: linear-gradient(135deg, #251c18, #1a1410); }
+.gallery-cell:nth-child(4) { background: linear-gradient(135deg, #1f1a16, #2d2218); }
+.gallery-cell:nth-child(5) { background: linear-gradient(135deg, #2a1f1a, #201810); }
+.gallery-cell:nth-child(6) { background: linear-gradient(135deg, #1a1410, #2d2218); }
+
+/* ─── TEAM / WHY US ─── */
+#team { background: var(--cream); }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 3px; margin-top: 60px;
+}
+
+.stat-box {
+  background: white; padding: 40px 28px; text-align: center;
+  border: 1px solid rgba(201,169,110,.15);
+  transition: transform .3s, box-shadow .3s;
+}
+.stat-box:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,.06); }
+
+.stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 5vw, 4rem); color: var(--gold);
+  font-weight: 300; line-height: 1; display: block;
+}
+.stat-label { font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+
+/* ─── MAP ─── */
+#contact { background: var(--dark); }
+#contact .section-title { color: var(--cream); }
+#contact .section-label { color: var(--gold-light); }
+
+.contact-grid {
+  display: grid; grid-template-columns: 1fr 1.4fr; gap: 60px; align-items: start;
+}
+
+.contact-info { display: flex; flex-direction: column; gap: 32px; }
+
+.contact-block {}
+.contact-block-title {
+  font-size: .72rem; letter-spacing: .25em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 10px;
+}
+.contact-block-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; color: var(--cream); line-height: 1.5;
+}
+.contact-block-val a { color: var(--cream); text-decoration: none; transition: color .3s; }
+.contact-block-val a:hover { color: var(--gold); }
+
+.hours-table { margin-top: 4px; }
+.hours-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(201,169,110,.08); }
+.hours-day { font-size: .85rem; color: rgba(245,239,230,.5); letter-spacing: .08em; }
+.hours-time { font-size: .85rem; color: var(--gold-light); }
+
+.map-container {
+  border-radius: 2px; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,.5);
+  position: relative;
+  height: 420px;
+}
+.map-container iframe {
+  width: 100%; height: 100%; border: none; display: block;
+  filter: grayscale(20%) contrast(1.1);
+}
+.map-overlay-border {
+  position: absolute; inset: 0; pointer-events: none;
+  border: 1px solid rgba(201,169,110,.3);
+}
+
+/* ─── FOOTER ─── */
+footer {
+  background: #0f0c0a; padding: 40px 5%;
+  display: flex; flex-wrap: wrap; gap: 24px;
+  align-items: center; justify-content: space-between;
+  border-top: 1px solid rgba(201,169,110,.08);
+}
+.footer-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; color: rgba(245,239,230,.4);
+  letter-spacing: .15em;
+}
+.footer-copy { font-size: .75rem; color: rgba(245,239,230,.2); letter-spacing: .05em; }
+.footer-social { display: flex; gap: 16px; }
+.footer-social a {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid rgba(201,169,110,.2);
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(245,239,230,.4); font-size: .8rem; text-decoration: none;
+  transition: all .3s;
+}
+.footer-social a:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ─── LANGUAGE CONTENT ─── */
+[data-lang] { display: none; }
+[data-lang].active { display: block; }
+[data-lang-inline] { display: none; }
+[data-lang-inline].active { display: inline; }
+
+/* ─── SCROLL REVEAL ─── */
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity .7s, transform .7s; }
+.reveal.visible { opacity: 1; transform: none; }
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .2s; }
+.reveal-delay-3 { transition-delay: .3s; }
+.reveal-delay-4 { transition-delay: .4s; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .services-layout { grid-template-columns: 1fr; }
+  .services-intro { position: static; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .gallery-cell:nth-child(1) { grid-column: span 2; }
+  .gallery-cell:nth-child(4) { grid-column: span 1; }
+  .orbit-ring { display: none; }
+}
+
+@media (max-width: 680px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .lang-switcher { gap: 4px; }
+  .lang-btn { padding: 3px 7px; font-size: .65rem; }
+  .gallery-grid { grid-template-columns: 1fr 1fr; }
+  .adv-grid { grid-template-columns: 1fr; gap: 0; }
+}
+
+@media (max-width: 420px) {
+  .hero-cta { flex-direction: column; }
+  .btn-primary, .btn-outline { text-align: center; }
+  .gallery-grid { grid-template-columns: 1fr; }
+  .gallery-cell:nth-child(1) { grid-column: span 1; }
+}
+
+/* Cursor glow */
+.cursor-glow {
+  position: fixed; width: 300px; height: 300px;
+  border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle, rgba(201,169,110,.06) 0%, transparent 70%);
+  transform: translate(-50%, -50%);
+  transition: left .15s, top .15s;
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor Glow -->
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- ── LOADER ── -->
+<div id="loader">
+  <div class="loader-scissors">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="25" cy="30" r="12" fill="none" stroke="#c9a96e" stroke-width="3"/>
+      <circle cx="75" cy="30" r="12" fill="none" stroke="#c9a96e" stroke-width="3"/>
+      <line x1="33" y1="37" x2="67" y2="63" stroke="#c9a96e" stroke-width="3" stroke-linecap="round"/>
+      <line x1="67" y1="37" x2="33" y2="63" stroke="#c9a96e" stroke-width="3" stroke-linecap="round"/>
+      <line x1="25" y1="63" x2="25" y2="85" stroke="#c9a96e" stroke-width="3" stroke-linecap="round"/>
+      <line x1="75" y1="63" x2="75" y2="85" stroke="#c9a96e" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="loader-text">ESENCE</div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- ── NAV ── -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">✦ Esence</a>
+  <ul class="nav-links">
+    <li><a href="#advantages" data-t="nav_adv">Výhody</a></li>
+    <li><a href="#services" data-t="nav_serv">Služby</a></li>
+    <li><a href="#gallery" data-t="nav_gal">Galerie</a></li>
+    <li><a href="#contact" data-t="nav_cont">Kontakt</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#advantages" onclick="toggleMenu()" data-t="nav_adv">Výhody</a>
+  <a href="#services" onclick="toggleMenu()" data-t="nav_serv">Služby</a>
+  <a href="#gallery" onclick="toggleMenu()" data-t="nav_gal">Galerie</a>
+  <a href="#contact" onclick="toggleMenu()" data-t="nav_cont">Kontakt</a>
+</div>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="particles" id="particles"></div>
+  <div class="hero-lines"></div>
+  <div class="orbit-ring"><div class="orbit-ring-inner"></div></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span data-t="hero_badge">Praha 7 · Holešovice</span>
+    </div>
+    <h1 class="hero-title">
+      <span data-t="hero_title1">Vaše vlasy,</span><br>
+      <em data-t="hero_title2">náš příběh.</em>
+    </h1>
+    <p class="hero-subtitle" data-t="hero_sub">
+      Kadeřnický salon s důrazem na individualitu každého klienta. Profesionální péče, moderní techniky a přátelská atmosféra v srdci Holešovic.
+    </p>
+    <div class="hero-cta">
+      <a href="#contact" class="btn-primary" data-t="hero_btn1">Objednat se</a>
+      <a href="#services" class="btn-outline" data-t="hero_btn2">Naše služby</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span data-t="scroll">Scroll</span>
+  </div>
+</section>
+
+<!-- ── ADVANTAGES ── -->
+<section id="advantages">
+  <p class="section-label reveal" data-t="adv_label">Proč si vybrat Esenci</p>
+  <h2 class="section-title reveal reveal-delay-1"><span data-t="adv_title">Více než jen<br><em>kadeřnictví</em></span></h2>
+  <p class="section-desc reveal reveal-delay-2" data-t="adv_desc">Věříme, že každý zákazník si zaslouží individuální přístup. Naše zkušenosti a vášeň pro vlasy se odráží v každém střihu.</p>
+
+  <div class="adv-grid">
+    <div class="adv-card reveal">
+      <div class="adv-number">01</div>
+      <span class="adv-icon">✂️</span>
+      <h3 class="adv-title" data-t="adv1_title">Zkušení stylisté</h3>
+      <p class="adv-text" data-t="adv1_text">Náš tým prochází pravidelnými školeními a sleduje nejnovější světové trendy v oblasti vlasové módy.</p>
+      <div class="adv-line"></div>
+    </div>
+    <div class="adv-card reveal reveal-delay-1">
+      <div class="adv-number">02</div>
+      <span class="adv-icon">🌿</span>
+      <h3 class="adv-title" data-t="adv2_title">Prémiové produkty</h3>
+      <p class="adv-text" data-t="adv2_text">Používáme výhradně profesionální produkty špičkových značek šetrných k vašim vlasům i životnímu prostředí.</p>
+      <div class="adv-line"></div>
+    </div>
+    <div class="adv-card reveal reveal-delay-2">
+      <div class="adv-number">03</div>
+      <span class="adv-icon">💛</span>
+      <h3 class="adv-title" data-t="adv3_title">Individuální přístup</h3>
+      <p class="adv-text" data-t="adv3_text">Každý střih začíná konzultací. Posloucháme vás a navrhujeme řešení přesně pro vaši strukturu vlasů a osobnost.</p>
+      <div class="adv-line"></div>
+    </div>
+    <div class="adv-card reveal reveal-delay-3">
+      <div class="adv-number">04</div>
+      <span class="adv-icon">📅</span>
+      <h3 class="adv-title" data-t="adv4_title">Snadná rezervace</h3>
+      <p class="adv-text" data-t="adv4_text">Rezervujte si termín telefonicky nebo online. Flexibilní otevírací doba pondělí až pátek dle domluvy.</p>
+      <div class="adv-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div class="services-layout">
+    <div class="services-intro">
+      <p class="section-label reveal" data-t="serv_label">Ceník služeb</p>
+      <h2 class="section-title reveal reveal-delay-1"><em data-t="serv_title1">Kompletní</em><br><span data-t="serv_title2">péče o vlasy</span></h2>
+      <p class="section-desc reveal reveal-delay-2" data-t="serv_desc">Od klasického střihu po luxusní barvící techniky — nabízíme vše pro zdravé, krásné vlasy. Ceny jsou orientační, finální cena po konzultaci.</p>
+      <a href="tel:+420606955076" class="btn-primary reveal reveal-delay-3" style="margin-top:0">+420 606 955 076</a>
+    </div>
+
+    <div class="service-list reveal">
+      <div class="service-item">
+        <div>
+          <div class="service-name" data-t="s1_name">Dámský střih</div>
+          <div class="service-tag" data-t="s1_tag">mytí · střih · foukaná</div>
+        </div>
+        <div class="service-price" data-t="s1_price">od 400 Kč</div>
+      </div>
+      <div class="service-item">
+        <div>
+          <div class="service-name" data-t="s2_name">Pánský střih</div>
+          <div class="service-tag" data-t="s2_tag">střih · styling</div>
+        </div>
+        <div class="service-price" data-t="s2_price">od 280 Kč</div>
+      </div>
+      <div class="service-item">
+        <div>
+          <div class="service-name" data-t="s3_name">Barvení celé</div>
+          <div class="service-tag" data-t="s3_tag">barva · mytí · foukaná</div>
+        </div>
+        <div class="service-price" data-t="s3_price">od 800 Kč</div>
+      </div>
+      <div class="service-item">
+        <div>
+          <div class="service-name" data-t="s4_name">Melír / Highlights</div>
+          <div class="service-tag" data-t="s4_tag">dle délky vlasů</div>
+        </div>
+        <div class="service-price" data-t="s4_price">od 900 Kč</div>
+      </div>
+      <div class="service-item">
+        <div>
+          <div class="service-name" data-t="s5_name">Balayage / Ombré</div>
+          <div class="service-tag" data-t="s5_tag">moderní technika</div>
+        </div>
+        <div class="service-price" data-t="s5_price">od 1 200 Kč</div>
+      </div>
+      <div class="service-item">
+        <div>
+          <div class="service-name" data-t="s6_name">Foukaná</div>
+          <div class="service-tag" data-t="s6_tag">mytí · styling</div>
+        </div>
+        <div class="service-price" data-t="s6_price">od 250 Kč</div>
+      </div>
+      <div class="service-item">
+        <div>
+          <div class="service-name" data-t="s7_name">Brazilský keratin</div>
+          <div class="service-tag" data-t="s7_tag">vyhlazení · výživa</div>
+        </div>
+        <div class="service-price" data-t="s7_price">od 2 500 Kč</div>
+      </div>
+      <div class="service-item">
+        <div>
+          <div class="service-name" data-t="s8_name">Dětský střih</div>
+          <div class="service-tag" data-t="s8_tag">do 12 let</div>
+        </div>
+        <div class="service-price" data-t="s8_price">od 180 Kč</div>
+      </div>
+      <div class="service-item">
+        <div>
+          <div class="service-name" data-t="s9_name">Svatební účes</div>
+          <div class="service-tag" data-t="s9_tag">po domluvě · zkouška</div>
+        </div>
+        <div class="service-price" data-t="s9_price">od 1 500 Kč</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── GALLERY ── -->
+<section id="gallery">
+  <p class="section-label reveal" data-t="gal_label">Naše studio</p>
+  <h2 class="section-title reveal reveal-delay-1"><em data-t="gal_title1">Atmosféra</em><br><span data-t="gal_title2"> salonu</span></h2>
+
+  <div class="gallery-grid">
+    <div class="gallery-cell">
+      <div class="gallery-overlay"></div>
+      <div class="gallery-inner">
+        <span class="gallery-icon">✂️</span>
+        <span class="gallery-label" data-t="gal_c1">Střihy</span>
+      </div>
+    </div>
+    <div class="gallery-cell">
+      <div class="gallery-overlay"></div>
+      <div class="gallery-inner">
+        <span class="gallery-icon">🎨</span>
+        <span class="gallery-label" data-t="gal_c2">Barvení</span>
+      </div>
+    </div>
+    <div class="gallery-cell">
+      <div class="gallery-overlay"></div>
+      <div class="gallery-inner">
+        <span class="gallery-icon">💫</span>
+        <span class="gallery-label" data-t="gal_c3">Styling</span>
+      </div>
+    </div>
+    <div class="gallery-cell">
+      <div class="gallery-overlay"></div>
+      <div class="gallery-inner">
+        <span class="gallery-icon">🌸</span>
+        <span class="gallery-label" data-t="gal_c4">Balayage</span>
+      </div>
+    </div>
+    <div class="gallery-cell">
+      <div class="gallery-overlay"></div>
+      <div class="gallery-inner">
+        <span class="gallery-icon">👰</span>
+        <span class="gallery-label" data-t="gal_c5">Svatba</span>
+      </div>
+    </div>
+    <div class="gallery-cell">
+      <div class="gallery-overlay"></div>
+      <div class="gallery-inner">
+        <span class="gallery-icon">⭐</span>
+        <span class="gallery-label" data-t="gal_c6">Péče</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS ── -->
+<section id="team">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center">
+    <div>
+      <p class="section-label reveal" data-t="team_label">O nás</p>
+      <h2 class="section-title reveal reveal-delay-1"><span data-t="team_title">Vášeň pro<br><em>krásu vlasů</em></span></h2>
+      <p class="section-desc reveal reveal-delay-2" data-t="team_desc">Kadeřnictví Esence vzniklo s jednou myšlenkou — být místem, kam se klienti rádi vrací. Nenajdete u nás anonymní salon, ale osobní zájem o váš styl a pohodu.</p>
+    </div>
+    <div>
+      <div class="stats-row reveal">
+        <div class="stat-box">
+          <span class="stat-num">10+</span>
+          <div class="stat-label" data-t="stat1">Let zkušeností</div>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">500+</span>
+          <div class="stat-label" data-t="stat2">Spokojených klientů</div>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">100%</span>
+          <div class="stat-label" data-t="stat3">Profesionální produkty</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT + MAP ── -->
+<section id="contact">
+  <p class="section-label reveal" data-t="cont_label">Kontakt &amp; Mapa</p>
+  <h2 class="section-title reveal reveal-delay-1"><span data-t="cont_title">Navštivte<br><em>naše studio</em></span></h2>
+
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <div class="contact-block">
+        <div class="contact-block-title" data-t="c_addr">Adresa</div>
+        <div class="contact-block-val">Veverkova 1229/9<br>Praha 7 – Holešovice<br>170 00</div>
+      </div>
+      <div class="contact-block">
+        <div class="contact-block-title" data-t="c_phone">Telefon</div>
+        <div class="contact-block-val"><a href="tel:+420606955076">+420 606 955 076</a></div>
+      </div>
+      <div class="contact-block">
+        <div class="contact-block-title" data-t="c_hours">Otevírací doba</div>
+        <div class="hours-table">
+          <div class="hours-row">
+            <span class="hours-day" data-t="h_mof">Pondělí – Pátek</span>
+            <span class="hours-time" data-t="h_mof_t">dle objednávek</span>
+          </div>
+          <div class="hours-row">
+            <span class="hours-day" data-t="h_sa">Sobota</span>
+            <span class="hours-time" data-t="h_sa_t">dle domluvy</span>
+          </div>
+          <div class="hours-row">
+            <span class="hours-day" data-t="h_su">Neděle</span>
+            <span class="hours-time" data-t="h_su_t">zavřeno</span>
+          </div>
+        </div>
+      </div>
+      <a href="tel:+420606955076" class="btn-primary" style="align-self:flex-start" data-t="cont_btn">Zavolat a objednat</a>
+    </div>
+
+    <div class="map-container reveal reveal-delay-2">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.5!2d14.4316904!3d50.0986685!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94c64fefe461%3A0x45db8a11d6e5ebbd!2sKade%C5%99nictv%C3%AD%20Esence!5e0!3m2!1scs!2scz!4v1715000000000!5m2!1scs!2scz"
+        allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        title="Kadeřnictví Esence na mapě">
+      </iframe>
+      <div class="map-overlay-border"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">✦ ESENCE</div>
+  <div class="footer-copy">© 2024 Kadeřnictví Esence · Veverkova 9, Praha 7</div>
+  <div class="footer-social">
+    <a href="https://www.facebook.com/kadernictvi.esence" target="_blank" rel="noopener" aria-label="Facebook">f</a>
+    <a href="tel:+420606955076" aria-label="Telefon">☎</a>
+    <a href="https://kadernictvi-esence.cz" target="_blank" rel="noopener" aria-label="Web">↗</a>
+  </div>
+</footer>
+
+<script>
+/* ─── TRANSLATIONS ─── */
+const T = {
+  cs: {
+    nav_adv:'Výhody', nav_serv:'Služby', nav_gal:'Galerie', nav_cont:'Kontakt',
+    hero_badge:'Praha 7 · Holešovice · Kadeřnický salon',
+    hero_title1:'Vaše vlasy,', hero_title2:'náš příběh.',
+    hero_sub:'Kadeřnický salon s důrazem na individualitu každého klienta. Profesionální péče, moderní techniky a přátelská atmosféra v srdci Holešovic.',
+    hero_btn1:'Objednat se', hero_btn2:'Naše služby',
+    scroll:'Scroll dolů',
+    adv_label:'Proč si vybrat Esenci', adv_title:'Více než jen<br><em>kadeřnictví</em>',
+    adv_desc:'Věříme, že každý zákazník si zaslouží individuální přístup. Naše zkušenosti a vášeň pro vlasy se odráží v každém střihu.',
+    adv1_title:'Zkušení stylisté', adv1_text:'Náš tým prochází pravidelnými školeními a sleduje nejnovější světové trendy v oblasti vlasové módy.',
+    adv2_title:'Prémiové produkty', adv2_text:'Používáme výhradně profesionální produkty špičkových značek šetrných k vašim vlasům i životnímu prostředí.',
+    adv3_title:'Individuální přístup', adv3_text:'Každý střih začíná konzultací. Posloucháme vás a navrhujeme řešení přesně pro vaši strukturu vlasů a osobnost.',
+    adv4_title:'Snadná rezervace', adv4_text:'Rezervujte si termín telefonicky nebo online. Flexibilní otevírací doba pondělí až pátek dle domluvy.',
+    serv_label:'Ceník služeb', serv_title1:'Kompletní', serv_title2:'péče o vlasy',
+    serv_desc:'Od klasického střihu po luxusní barvící techniky — nabízíme vše pro zdravé, krásné vlasy. Ceny jsou orientační, finální cena po konzultaci.',
+    s1_name:'Dámský střih', s1_tag:'mytí · střih · foukaná', s1_price:'od 400 Kč',
+    s2_name:'Pánský střih', s2_tag:'střih · styling', s2_price:'od 280 Kč',
+    s3_name:'Barvení celé', s3_tag:'barva · mytí · foukaná', s3_price:'od 800 Kč',
+    s4_name:'Melír / Highlights', s4_tag:'dle délky vlasů', s4_price:'od 900 Kč',
+    s5_name:'Balayage / Ombré', s5_tag:'moderní technika', s5_price:'od 1 200 Kč',
+    s6_name:'Foukaná', s6_tag:'mytí · styling', s6_price:'od 250 Kč',
+    s7_name:'Brazilský keratin', s7_tag:'vyhlazení · výživa', s7_price:'od 2 500 Kč',
+    s8_name:'Dětský střih', s8_tag:'do 12 let', s8_price:'od 180 Kč',
+    s9_name:'Svatební účes', s9_tag:'po domluvě · zkouška', s9_price:'od 1 500 Kč',
+    gal_label:'Naše studio', gal_title1:'Atmosféra', gal_title2:'salonu',
+    gal_c1:'Střihy', gal_c2:'Barvení', gal_c3:'Styling', gal_c4:'Balayage', gal_c5:'Svatba', gal_c6:'Péče',
+    team_label:'O nás', team_title:'Vášeň pro<br><em>krásu vlasů</em>',
+    team_desc:'Kadeřnictví Esence vzniklo s jednou myšlenkou — být místem, kam se klienti rádi vrací. Nenajdete u nás anonymní salon, ale osobní zájem o váš styl a pohodu.',
+    stat1:'Let zkušeností', stat2:'Spokojených klientů', stat3:'Profesionální produkty',
+    cont_label:'Kontakt & Mapa', cont_title:'Navštivte<br><em>naše studio</em>',
+    c_addr:'Adresa', c_phone:'Telefon', c_hours:'Otevírací doba',
+    h_mof:'Pondělí – Pátek', h_mof_t:'dle objednávek', h_sa:'Sobota', h_sa_t:'dle domluvy', h_su:'Neděle', h_su_t:'zavřeno',
+    cont_btn:'Zavolat a objednat'
+  },
+  en: {
+    nav_adv:'Benefits', nav_serv:'Services', nav_gal:'Gallery', nav_cont:'Contact',
+    hero_badge:'Praha 7 · Holešovice · Hair Salon',
+    hero_title1:'Your hair,', hero_title2:'our story.',
+    hero_sub:'A hair salon that puts the individuality of each client first. Professional care, modern techniques and a welcoming atmosphere in the heart of Holešovice.',
+    hero_btn1:'Book now', hero_btn2:'Our services',
+    scroll:'Scroll down',
+    adv_label:'Why choose Esence', adv_title:'More than just<br><em>a hair salon</em>',
+    adv_desc:'We believe every client deserves a personal approach. Our experience and passion for hair shines through every cut.',
+    adv1_title:'Expert stylists', adv1_text:'Our team undergoes regular training and follows the latest global trends in hair fashion.',
+    adv2_title:'Premium products', adv2_text:'We exclusively use professional products from top brands that are kind to your hair and the environment.',
+    adv3_title:'Individual approach', adv3_text:'Every cut starts with a consultation. We listen and propose solutions tailored to your hair type and personality.',
+    adv4_title:'Easy booking', adv4_text:'Book your appointment by phone or online. Flexible hours Monday to Friday by arrangement.',
+    serv_label:'Price list', serv_title1:'Complete', serv_title2:'hair care',
+    serv_desc:'From classic cuts to luxury colouring techniques — we offer everything for healthy, beautiful hair. Prices are indicative; final price after consultation.',
+    s1_name:"Women's cut", s1_tag:'wash · cut · blowdry', s1_price:'from 400 CZK',
+    s2_name:"Men's cut", s2_tag:'cut · styling', s2_price:'from 280 CZK',
+    s3_name:'Full colour', s3_tag:'colour · wash · blowdry', s3_price:'from 800 CZK',
+    s4_name:'Highlights', s4_tag:'depending on hair length', s4_price:'from 900 CZK',
+    s5_name:'Balayage / Ombré', s5_tag:'modern technique', s5_price:'from 1,200 CZK',
+    s6_name:'Blowdry', s6_tag:'wash · styling', s6_price:'from 250 CZK',
+    s7_name:'Brazilian keratin', s7_tag:'smoothing · nourishment', s7_price:'from 2,500 CZK',
+    s8_name:"Children's cut", s8_tag:'up to 12 years', s8_price:'from 180 CZK',
+    s9_name:'Bridal updo', s9_tag:'by arrangement · trial', s9_price:'from 1,500 CZK',
+    gal_label:'Our studio', gal_title1:'The', gal_title2:'atmosphere',
+    gal_c1:'Cuts', gal_c2:'Colour', gal_c3:'Styling', gal_c4:'Balayage', gal_c5:'Bridal', gal_c6:'Care',
+    team_label:'About us', team_title:'Passion for<br><em>beautiful hair</em>',
+    team_desc:"Kadeřnictví Esence was founded with one idea — to be a place clients love to return to. You won't find an anonymous salon here, but genuine interest in your style and wellbeing.",
+    stat1:'Years of experience', stat2:'Happy clients', stat3:'Professional products',
+    cont_label:'Contact & Map', cont_title:'Visit<br><em>our studio</em>',
+    c_addr:'Address', c_phone:'Phone', c_hours:'Opening hours',
+    h_mof:'Monday – Friday', h_mof_t:'by appointment', h_sa:'Saturday', h_sa_t:'by arrangement', h_su:'Sunday', h_su_t:'closed',
+    cont_btn:'Call & book'
+  },
+  de: {
+    nav_adv:'Vorteile', nav_serv:'Leistungen', nav_gal:'Galerie', nav_cont:'Kontakt',
+    hero_badge:'Praha 7 · Holešovice · Friseursalon',
+    hero_title1:'Ihre Haare,', hero_title2:'unsere Geschichte.',
+    hero_sub:'Ein Friseursalon, der die Individualität jedes Kunden in den Vordergrund stellt. Professionelle Pflege, moderne Techniken und eine herzliche Atmosphäre im Herzen von Holešovice.',
+    hero_btn1:'Termin buchen', hero_btn2:'Unsere Leistungen',
+    scroll:'Nach unten scrollen',
+    adv_label:'Warum Esence wählen', adv_title:'Mehr als nur<br><em>ein Friseursalon</em>',
+    adv_desc:'Wir glauben, dass jeder Kunde einen persönlichen Ansatz verdient. Unsere Erfahrung und Leidenschaft für Haare spiegelt sich in jedem Schnitt wider.',
+    adv1_title:'Erfahrene Stylisten', adv1_text:'Unser Team absolviert regelmäßige Schulungen und verfolgt die neuesten globalen Trends in der Haarmode.',
+    adv2_title:'Premium-Produkte', adv2_text:'Wir verwenden ausschließlich professionelle Produkte führender Marken, die Ihren Haaren und der Umwelt gut tun.',
+    adv3_title:'Individueller Ansatz', adv3_text:'Jeder Haarschnitt beginnt mit einer Beratung. Wir hören Ihnen zu und schlagen Lösungen vor, die genau zu Ihrer Haarstruktur und Persönlichkeit passen.',
+    adv4_title:'Einfache Buchung', adv4_text:'Buchen Sie Ihren Termin telefonisch oder online. Flexible Öffnungszeiten Montag bis Freitag nach Vereinbarung.',
+    serv_label:'Preisliste', serv_title1:'Vollständige', serv_title2:'Haarpflege',
+    serv_desc:'Von klassischen Schnitten bis hin zu luxuriösen Färbetechniken — wir bieten alles für gesundes, schönes Haar. Preise sind Richtwerte; endgültiger Preis nach Beratung.',
+    s1_name:'Damenschnitt', s1_tag:'waschen · schneiden · föhnen', s1_price:'ab 400 CZK',
+    s2_name:'Herrenschnitt', s2_tag:'schneiden · styling', s2_price:'ab 280 CZK',
+    s3_name:'Komplette Färbung', s3_tag:'farbe · waschen · föhnen', s3_price:'ab 800 CZK',
+    s4_name:'Strähnen / Highlights', s4_tag:'je nach Haarlänge', s4_price:'ab 900 CZK',
+    s5_name:'Balayage / Ombré', s5_tag:'moderne Technik', s5_price:'ab 1.200 CZK',
+    s6_name:'Föhnen', s6_tag:'waschen · styling', s6_price:'ab 250 CZK',
+    s7_name:'Brasilianisches Keratin', s7_tag:'glättend · pflegend', s7_price:'ab 2.500 CZK',
+    s8_name:'Kinderhaarschnitt', s8_tag:'bis 12 Jahre', s8_price:'ab 180 CZK',
+    s9_name:'Hochzeitsfrisur', s9_tag:'nach Absprache · Probe', s9_price:'ab 1.500 CZK',
+    gal_label:'Unser Studio', gal_title1:'Die', gal_title2:'Atmosphäre',
+    gal_c1:'Schnitte', gal_c2:'Färbung', gal_c3:'Styling', gal_c4:'Balayage', gal_c5:'Hochzeit', gal_c6:'Pflege',
+    team_label:'Über uns', team_title:'Leidenschaft für<br><em>schönes Haar</em>',
+    team_desc:'Kadeřnictví Esence wurde mit einer Idee gegründet — ein Ort zu sein, an den Kunden gerne zurückkehren. Sie finden bei uns keinen anonymen Salon, sondern echtes Interesse an Ihrem Stil und Wohlbefinden.',
+    stat1:'Jahre Erfahrung', stat2:'Zufriedene Kunden', stat3:'Professionelle Produkte',
+    cont_label:'Kontakt & Karte', cont_title:'Besuchen Sie<br><em>unser Studio</em>',
+    c_addr:'Adresse', c_phone:'Telefon', c_hours:'Öffnungszeiten',
+    h_mof:'Montag – Freitag', h_mof_t:'nach Terminvereinbarung', h_sa:'Samstag', h_sa_t:'nach Absprache', h_su:'Sonntag', h_su_t:'geschlossen',
+    cont_btn:'Anrufen & Buchen'
+  },
+  ru: {
+    nav_adv:'Преимущества', nav_serv:'Услуги', nav_gal:'Галерея', nav_cont:'Контакт',
+    hero_badge:'Прага 7 · Голешовице · Салон красоты',
+    hero_title1:'Ваши волосы,', hero_title2:'наша история.',
+    hero_sub:'Салон красоты, ставящий во главу угла индивидуальность каждого клиента. Профессиональный уход, современные техники и уютная атмосфера в сердце Голешовице.',
+    hero_btn1:'Записаться', hero_btn2:'Наши услуги',
+    scroll:'Прокрутить вниз',
+    adv_label:'Почему выбирают Esence', adv_title:'Больше чем просто<br><em>парикмахерская</em>',
+    adv_desc:'Мы считаем, что каждый клиент заслуживает индивидуального подхода. Наш опыт и страсть к волосам отражаются в каждой стрижке.',
+    adv1_title:'Опытные стилисты', adv1_text:'Наша команда регулярно проходит обучение и следит за последними мировыми тенденциями в сфере волосяной моды.',
+    adv2_title:'Премиальные продукты', adv2_text:'Мы используем исключительно профессиональные продукты ведущих брендов, бережных к вашим волосам и окружающей среде.',
+    adv3_title:'Индивидуальный подход', adv3_text:'Каждая стрижка начинается с консультации. Мы слушаем вас и предлагаем решения, идеально подходящие для вашей структуры волос и личности.',
+    adv4_title:'Простая запись', adv4_text:'Запишитесь по телефону или онлайн. Гибкий график работы с понедельника по пятницу по договорённости.',
+    serv_label:'Прайс-лист', serv_title1:'Полный', serv_title2:'уход за волосами',
+    serv_desc:'От классических стрижек до роскошных техник окрашивания — мы предлагаем всё для здоровых и красивых волос. Цены ориентировочные, окончательная цена после консультации.',
+    s1_name:'Женская стрижка', s1_tag:'мытьё · стрижка · укладка', s1_price:'от 400 CZK',
+    s2_name:'Мужская стрижка', s2_tag:'стрижка · укладка', s2_price:'от 280 CZK',
+    s3_name:'Полное окрашивание', s3_tag:'краска · мытьё · укладка', s3_price:'от 800 CZK',
+    s4_name:'Мелирование / Highlights', s4_tag:'в зависимости от длины', s4_price:'от 900 CZK',
+    s5_name:'Балаяж / Омбре', s5_tag:'современная техника', s5_price:'от 1 200 CZK',
+    s6_name:'Укладка феном', s6_tag:'мытьё · стайлинг', s6_price:'от 250 CZK',
+    s7_name:'Бразильский кератин', s7_tag:'выравнивание · питание', s7_price:'от 2 500 CZK',
+    s8_name:'Детская стрижка', s8_tag:'до 12 лет', s8_price:'от 180 CZK',
+    s9_name:'Свадебная причёска', s9_tag:'по договорённости · репетиция', s9_price:'от 1 500 CZK',
+    gal_label:'Наша студия', gal_title1:'Атмосфера', gal_title2:'салона',
+    gal_c1:'Стрижки', gal_c2:'Окрашивание', gal_c3:'Стайлинг', gal_c4:'Балаяж', gal_c5:'Свадьба', gal_c6:'Уход',
+    team_label:'О нас', team_title:'Страсть к<br><em>красивым волосам</em>',
+    team_desc:'Kadeřnictví Esence была основана с одной идеей — стать местом, куда клиенты с радостью возвращаются. У нас вы найдёте не безликий салон, а искренний интерес к вашему стилю и комфорту.',
+    stat1:'Лет опыта', stat2:'Довольных клиентов', stat3:'Профессиональные продукты',
+    cont_label:'Контакты и карта', cont_title:'Посетите<br><em>нашу студию</em>',
+    c_addr:'Адрес', c_phone:'Телефон', c_hours:'Часы работы',
+    h_mof:'Понедельник – Пятница', h_mof_t:'по записи', h_sa:'Суббота', h_sa_t:'по договорённости', h_su:'Воскресенье', h_su_t:'закрыто',
+    cont_btn:'Позвонить и записаться'
+  }
+};
+
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.toLowerCase() === lang);
+  });
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    if (T[lang] && T[lang][key] !== undefined) {
+      el.innerHTML = T[lang][key];
+    }
+  });
+  document.documentElement.lang = lang;
+}
+
+/* ─── LOADER ─── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+  }, 1800);
+});
+
+/* ─── NAV SCROLL ─── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ─── MOBILE MENU ─── */
+function toggleMenu() {
+  const menu = document.getElementById('mobileMenu');
+  const ham = document.getElementById('hamburger');
+  menu.classList.toggle('open');
+  ham.classList.toggle('open');
+}
+
+/* ─── PARTICLES ─── */
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 1;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*10+8}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    container.appendChild(p);
+  }
+}
+createParticles();
+
+/* ─── CURSOR GLOW ─── */
+const glow = document.getElementById('cursorGlow');
+document.addEventListener('mousemove', e => {
+  glow.style.left = e.clientX + 'px';
+  glow.style.top = e.clientY + 'px';
+});
+
+/* ─── SCROLL REVEAL ─── */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ─── SMOOTH NAV ─── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+});
+</script>
+</body>
+</html>
